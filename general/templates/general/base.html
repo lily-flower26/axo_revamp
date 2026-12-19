@@ -57,7 +57,7 @@
 
        
         <!-- Elections dropdown -->
-        <!-- ELECTIONS NO LONGER DONE ON WEBSITE
+	<!-- ELECTIONS NO LONGER DONE ON WEBSITE
         {% if user.is_superuser %}
           <div class = "navlink dropdown">
             <h2><a id='dropbtn' href='/'>elections</a></h2>
@@ -86,8 +86,8 @@
             </div>
           </div>
         {% endif %}
+	-->
 
-        -->
         <div class = "navlink">
           <h2><a href="/house">house</a></h2>
         </div>
@@ -109,7 +109,7 @@
       </div>
       {% else %}
       <br>
-      <p> Welcome to the sisters-only part of the site! Please <a href="{% url 'login' %}">login</a> to proceed. <br> Or, <a href="{% url 'password_reset' %}">reset your password</a> if you've forgotten. </p>
+      <p> Welcome to the sisters-only part of the site! Please <a href="{% url 'login' %}">login</a> to proceed. <br> Or, email <a href = "mailto:axo-webmaster@mit.edu?subject = Forgot Website Password">axo-webmaster@mit.edu</a> if you've forgotten your login info. </p>
       {% endif %}
       <br>
       <div id="block">
