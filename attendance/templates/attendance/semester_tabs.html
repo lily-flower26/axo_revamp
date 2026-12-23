@@ -1,31 +1,11 @@
-<div id="semester-tabs">
-&nbsp;&nbsp;•&nbsp;
-{% for semester in semesters %}
-  <!-- Color currently selected semester -->
-  <!-- TODO: Better way to do this? -->
-
-  <!-- sister record page needs a different url -->
-  {% if is_sister_record_page %}
-
-    {% if semester.id == current_semester.id %}
-      <a href="{% url semester_tab_url sister.id %}?semester={{semester.id}}" style="color: #843535">
-    {% else %}
-      <a href="{% url semester_tab_url sister.id %}?semester={{semester.id}}">
-    {% endif %}
-
-
-
-  {% else %}
-    <!-- otherwise, use general url -->
-    {% if semester.id == current_semester.id %}
-      <a href="{% url semester_tab_url %}?semester={{semester.id}}" style="color: #843535">
-    {% else %}
-      <a href="{% url semester_tab_url %}?semester={{semester.id}}">
-    {% endif %}
-
-  {% endif %}
-
-  
-   {{ semester }}</a>&nbsp;&nbsp;•&nbsp;
-{% endfor %}
-</div>
+<!-- Semester picker. Submits to the current page with ?semester=ID,
+     which works for every page that includes it. -->
+<form id="semester-picker" method="get" action="">
+  <label for="semester-select">Semester</label>
+  <select id="semester-select" name="semester" onchange="this.form.submit()">
+    {% for semester in semesters %}
+      <option value="{{ semester.id }}"{% if semester.id == current_semester.id %} selected{% endif %}>{{ semester }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button class="gen-btn" type="submit">Go</button></noscript>
+</form>

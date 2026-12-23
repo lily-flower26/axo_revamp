@@ -1,21 +1,6 @@
 {% extends 'general/base.html' %}
 
 {% block content %}
-
-{% if user.is_authenticated %}
-
 {% load static %}
-
-<div id='welcome-index'>Welcome, {{user.first_name}}!</div>
-<img src="{% static "general/images/seal.png" %}" alt="seal" style='width: 200px; margin:auto; opacity: 1; margin-top:69px'/>
-
-
-{% else %}
-
-
-{% load static %}
-<img src="{% static "general/images/seal.png" %}" alt="seal" style='width: 200px; margin:auto; opacity: 1; margin-top:50px'/>
-
-{% endif %}
-
+<img src="{% static "general/images/seal.png" %}" alt="Alpha Chi Omega seal" style="width: 180px; max-width: 60%; margin: 40px auto 0; display: block;"/>
 {% endblock content %}
