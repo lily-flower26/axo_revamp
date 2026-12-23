@@ -117,6 +117,9 @@ LOGIN_REDIRECT_URL = '/'
 # URL to redirect to after logout.
 LOGOUT_REDIRECT_URL = '/'
 
+# Attendance a sister needs each semester, shown on the home page.
+ATTENDANCE_GOAL = 0.85
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/1.10/howto/static-files/

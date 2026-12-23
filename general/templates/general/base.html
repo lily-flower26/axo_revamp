@@ -1,129 +1,80 @@
 <!doctype html>
 
-<html>
+<html lang="en">
   <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %}Alpha Chi Omega &ndash; Theta Omicron Chapter</title>
     {% load static %}
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
     <link rel="stylesheet" type="text/css" href="{% static 'general/style.css' %}" />
     <link rel="shortcut icon" type="image/png" href="{% static 'general/images/favicon.png' %}" />
-
   </head>
 
-  <body style="background-image: url('{% static "general/images/background.png"%}')">
-
-    <div id="container">
-      <hr>
+  <body>
+    <header id="site-header">
       <h1 id="title"><a href="/">ALPHA CHI OMEGA</a></h1>
-      <p id = 'subtitle'>THETA OMICRON</p>
-      <hr>
+      <p id="subtitle">THETA OMICRON</p>
 
       {% if user.is_authenticated %}
-  <!--       {{user.username}}&nbsp;&nbsp;•&nbsp;<a href="{% url 'logout' %}"> logout</a>&nbsp;&nbsp;•&nbsp;<a href="{% url 'password_change' %}"> change password</a>
-        <br> -->
-      <div id='nav'>
-
-        <!-- Attendance dropdown -->
+      <!-- Menus are <details> elements so they open with a tap on phones. -->
+      <nav id="nav">
+        <a class="navlink" href="/">home</a>
+        <a class="navlink" href="{% url 'attendance:personal_record' %}">attendance</a>
 
         {% if user.is_staff %}
-          <!-- Staff get access to their personal attendance and events -->
-          <div class = "navlink1 dropdown">
-            <h2><a id='dropbtn' href='/'>attendance</a></h2>
-            <div class="dropdown-content">
-              <a id='droplink' href="{% url 'attendance:personal_record' %}"> attendance for {{ user.username }} </a>
-              <a id='droplink' href="{% url 'attendance:events' %}">  all events </a>
-
-          {% if user.is_superuser %}
-            <!-- Superusers also get access to excuses,
-            attendance records of all sisters, and giving extra points --> 
-            <a id='droplink' href="{% url 'attendance:sisters' %}">  all sister records </a>
-            <a id='droplink' href="{% url 'attendance:excuse_pending' %}"> pending excuses </a>
-            <a id='droplink' href="{% url 'attendance:extra_points' %}"> give extra points </a>
-          {% endif %}
-
-        <!-- close nav divs -->
-            </div>
+        <details class="navmenu">
+          <summary class="navlink">exec</summary>
+          <div class="navmenu-items">
+            <a href="{% url 'attendance:events' %}">all events</a>
+            {% if user.is_superuser %}
+            <a href="{% url 'attendance:sisters' %}">all sister records</a>
+            <a href="{% url 'attendance:excuse_pending' %}">pending excuses</a>
+            <a href="{% url 'attendance:extra_points' %}">give extra points</a>
+            <a href="/admin/">admin</a>
+            {% endif %}
           </div>
-
-        {% else %} 
-
-          <!-- For normal users, the attendance tabs goes straight to their attendance -->
-          <div class="navlink1">
-            <h2><a href="{% url 'attendance:personal_record' %}">attendance</a></h2>
-          </div>
-
-        {% endif %} <!-- for user.is_staff -->
-
-       
-        <!-- Elections dropdown -->
-	<!-- ELECTIONS NO LONGER DONE ON WEBSITE
-        {% if user.is_superuser %}
-          <div class = "navlink dropdown">
-            <h2><a id='dropbtn' href='/'>elections</a></h2>
-            <div class="dropdown-content">
-              <a id='droplink' href="{% url 'elections:ois_submission' %}"> ois submission </a>
-              <a id='droplink' href="{% url 'elections:ois_results' %}"> ois results </a>
-              <a id='droplink' href="{% url 'elections:loi_submission' %}"> loi submission </a>
-              <a id='droplink' href="{% url 'elections:loi_results' %}"> submitted lois </a>
-              <a id='droplink' href="{% url 'elections:slating_submission' %}"> slating </a>
-              <a id='droplink' href="{% url 'elections:voting_submission' %}"> voting </a>
-              <a id='droplink' href="{% url 'elections:slating_results' %}">  slating results </a>
-              <a id='droplink' href="{% url 'elections:voting_results' %}"> voting results </a>
-              <a id='droplink' href="{% url 'elections:voting_settings' %}"> voting settings </a>
-            </div>
-          </div>
-        {% else %}
-          <div class = "navlink dropdown">
-            <h2><a id='dropbtn' href='/'>elections</a></h2>
-            <div class="dropdown-content">
-              <a id='droplink' href="{% url 'elections:ois_submission' %}"> ois submission </a>
-              <a id='droplink' href="{% url 'elections:ois_results' %}"> ois results </a>
-              <a id='droplink' href="{% url 'elections:loi_submission' %}"> loi submission </a>
-              <a id='droplink' href="{% url 'elections:loi_results' %}"> submitted lois </a>
-              <a id='droplink' href="{% url 'elections:slating_submission' %}"> slating </a>
-              <a id='droplink' href="{% url 'elections:voting_submission' %}"> voting </a>
-            </div>
-          </div>
+        </details>
         {% endif %}
-	-->
 
-        <div class = "navlink">
-          <h2><a href="/house">house</a></h2>
-        </div>
+        <!-- Elections are no longer done on the website, so they aren't linked. -->
 
-        
-        <div class = "navlink">
-          <h2><a href="/resources">resources</a></h2>
-        </div>
+        <a class="navlink" href="/house">house</a>
+        <a class="navlink" href="/resources">resources</a>
 
-        <div class = "navlink dropdown">
-          <h2><a id='dropbtn' href='/'>account</a></h2>
-          <div class="dropdown-content">
-            <a id='droplink' href="{% url 'logout' %}">logout</a>
-            <a id='droplink' href="{% url 'password_change' %}">change password</a>
+        <details class="navmenu">
+          <summary class="navlink">account</summary>
+          <div class="navmenu-items">
+            <span class="navmenu-note">signed in as {{ user.username }}</span>
+            <a href="{% url 'password_change' %}">change password</a>
+            <a href="{% url 'logout' %}">log out</a>
           </div>
-          <!-- <div id="resources navigation"> -->
-          <!-- </div> -->
-        </div>
-      </div>
+        </details>
+      </nav>
       {% else %}
-      <br>
-      <p> Welcome to the sisters-only part of the site! Please <a href="{% url 'login' %}">login</a> to proceed. <br> Or, email <a href = "mailto:axo-webmaster@mit.edu?subject = Forgot Website Password">axo-webmaster@mit.edu</a> if you've forgotten your login info. </p>
+      <p class="welcome-note">Welcome to the sisters-only part of the site! Please <a href="{% url 'login' %}">log in</a> to continue.<br>
+        Forgot your login? Email <a href="mailto:axo-webmaster@mit.edu?subject=Forgot%20website%20password">axo-webmaster@mit.edu</a>.</p>
       {% endif %}
-      <br>
-      <div id="block">
-        <br>
-        {% block content %}
-        {% endblock %}
-      </div>
-    </div>
+    </header>
 
-    <div id="credits">
+    <main id="block">
+      {% block content %}
+      {% endblock %}
+    </main>
+
+    <footer id="credits">
       report any issues to <a href="mailto:axo-webmaster@mit.edu">axo-webmaster@mit.edu</a>
-      <br>
-      <a href="{% url 'credits' %}"> made with ♥︎</a>
-    </div>
+      &middot; <a href="{% url 'credits' %}">made with ♥︎</a>
+    </footer>
 
+    <script>
+      // Close an open menu when you tap anywhere else.
+      document.addEventListener('click', function (e) {
+        var menus = document.querySelectorAll('details.navmenu[open]');
+        for (var i = 0; i < menus.length; i++) {
+          if (!menus[i].contains(e.target)) { menus[i].removeAttribute('open'); }
+        }
+      });
+    </script>
   </body>
 </html>

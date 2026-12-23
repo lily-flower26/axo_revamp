@@ -1,0 +1,82 @@
+{% extends 'general/base.html' %}
+
+{% block content %}
+
+<p class="greeting">Hi, {{ user.first_name|default:user.username }}!</p>
+
+{% if not semester %}
+  <div class="card">There's no semester set up yet. Your VP PRM can add one in the admin page.</div>
+{% else %}
+<div class="dashboard">
+
+  <section class="card">
+    <h2>{{ semester }} attendance</h2>
+    {% if percentage %}
+      <div class="big-number {{ standing }}">{{ percentage }}</div>
+      <div class="meter" aria-hidden="true">
+        <div class="meter-fill" style="width: {{ meter_percent }}%"></div>
+        <div class="meter-goal" style="left: {{ goal_percent }}%"></div>
+      </div>
+      <p class="muted">
+        Goal: {{ goal_percent }}%.
+        {% if standing == 'good' %}You're on track.{% else %}Below the goal so far.{% endif %}
+      </p>
+    {% else %}
+      <p class="muted">{{ no_percentage_message }}</p>
+    {% endif %}
+    <a href="{% url 'attendance:personal_record' %}?semester={{ semester.id }}">See your full record &rarr;</a>
+  </section>
+
+  <section class="card">
+    <h2>Freebie</h2>
+    {% if used_freebie %}
+      <p><span class="pill pill-plain">Used</span> You've used your freebie for {{ semester }}.</p>
+    {% else %}
+      <p><span class="pill pill-good">Available</span> You have 1 freebie left this semester. It counts as full points for one chapter you miss.</p>
+    {% endif %}
+  </section>
+
+  <section class="card card-wide">
+    <h2>Coming up</h2>
+    {% if upcoming %}
+      <ul class="upcoming-list">
+        {% for item in upcoming %}
+          <li>
+            <span>
+              {{ item.event.name }}
+              <span class="event-when">{{ item.event.date|date:"D n/j \a\t g:i A" }} &middot; {{ item.event.points }} points{% if item.event.is_mandatory %} &middot; mandatory{% endif %}</span>
+            </span>
+            {% if item.excuse %}
+              {% if item.excuse.status == 0 %}
+                <span class="pill pill-warn">Excuse pending</span>
+              {% elif item.excuse.status == 1 %}
+                <span class="pill pill-good">{% if item.excuse.is_freebie %}Freebie approved{% else %}Excuse approved{% endif %}</span>
+              {% else %}
+                <span class="pill pill-bad">Excuse denied</span>
+              {% endif %}
+            {% elif item.event.is_mandatory %}
+              <a class="gen-btn" href="{% url 'attendance:excuse_submit' item.event.id %}">Submit excuse</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No upcoming events this semester.</p>
+    {% endif %}
+  </section>
+
+  {% if user.is_staff %}
+  <section class="card card-wide quick-links">
+    <h2>Exec</h2>
+    <a href="{% url 'attendance:events' %}">Take attendance</a>
+    {% if user.is_superuser %}
+      <a href="{% url 'attendance:excuse_pending' %}">Pending excuses{% if pending_excuse_count %} ({{ pending_excuse_count }}){% endif %}</a>
+      <a href="{% url 'attendance:sisters' %}">All sister records</a>
+    {% endif %}
+  </section>
+  {% endif %}
+
+</div>
+{% endif %}
+
+{% endblock content %}
