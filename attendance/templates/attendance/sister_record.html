@@ -2,16 +2,15 @@
 
 {% block content %}
 
-<p> Sister record for <strong>{{sister}}</strong>. </p><br><br>
+<div class="page-head">
+  <h1 class="page-title">{{ sister.user.get_full_name|default:sister }}</h1>
+  {% include 'attendance/semester_tabs.html' %}
+</div>
 
-{% include 'attendance/semester_tabs.html' %}
-
-<br>
-<div id='att-content'>
+{% include 'attendance/record_summary.html' %}
 
 {% include 'attendance/past_event_table.html' %}
 
 {% include 'attendance/extra_points_table.html' %}
 
-</div>
 {% endblock %}

@@ -1,0 +1,24 @@
+<li>
+  <span class="event-date" aria-hidden="true">
+    <span class="event-month">{{ event.date|date:"M" }}</span>
+    <span class="event-day">{{ event.date|date:"j" }}</span>
+  </span>
+  <span class="event-info">
+    <span class="event-name">{{ event.name }}</span>
+    <span class="event-when">{{ event.date|date:"D g:i A" }} &middot; {{ event.points }} pts{% if event.is_mandatory %} &middot; mandatory{% endif %}</span>
+    {% if excuse %}<span class="event-note">Your excuse: {{ excuse.text }}</span>{% endif %}
+  </span>
+  <span class="event-action">
+    {% if excuse %}
+      {% if excuse.status == 0 %}
+        <span class="pill pill-warn">Excuse pending</span>
+      {% elif excuse.status == 1 %}
+        <span class="pill pill-good">{% if excuse.is_freebie %}Freebie approved{% else %}Excused{% endif %}</span>
+      {% else %}
+        <span class="pill pill-bad">Excuse denied</span>
+      {% endif %}
+    {% elif event.is_mandatory and not is_sister_record_page %}
+      <a class="gen-btn gen-btn-small" href="{% url 'attendance:excuse_submit' event.id %}">Excuse</a>
+    {% endif %}
+  </span>
+</li>

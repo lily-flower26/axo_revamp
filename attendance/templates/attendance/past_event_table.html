@@ -1,68 +1,29 @@
-<h2 class='att-title'> Past </h2>
-<br>
-<p> Overall attendance this semester: <b> {{ percentage }} </b>. </p>
-<br>
-<table class='event-table event-table-past'>
-  <tr>
-    <td></td>
-    <td>
-      <b> Total earned points: </b></td>
-    <td>
-      <b> {{ overall_earned_points }} </b></td>
-    <td>
-      <b> {{ overall_total_points }} (Mandatory Only) </b></td>
-    <td> </td>
-  </tr>
-  <tr>
-    <th> Events (Past) </th>
-    <th> Attendance </th>
-    <th> Earned Points </th>
-    <th> Total Points </th>
-    <th> Mandatory? </th>
-  </tr>
-{% for event in past_events %}
-  <tr>
-    <td> {{ event }} </td>
-
-    {% if sister in event.sisters_attended.all %}
-      <td> Attended </td>
-    {% elif sister in event.sisters_freebied.all %}
-      <td> Used Freebie </td>
-    {% elif sister in event.sisters_excused.all %}
-      <td> Excused </td>
-    {% elif sister in event.sisters_required.all %}
-      <!-- They were supposed to be there but weren't listed
-      as excused or attended -->
-      <td> Missed </td>
-    {% else %}
-      <td> Not Required To Attend </td>
-    {% endif %}
-
-    <td> {{ event.earned_points}} </td>
-
-    <td> {{ event.points }} </td>
-
-    {% if event.is_mandatory %}
-      <td> Yes </td>
-    {% else %}
-      <td> No </td>
-    {% endif %}
-
-  </tr>
-{% endfor %}
-  <!-- Row to show sum of earned points + total points -->
-  <!-- <tr>
-    <td></td>
-    <td style="border-top: 1px solid #000">
-      <b> Totals: </b></td>
-    <td style="border-top: 1px solid #000">
-      <b> {{ overall_earned_points }} </b></td>
-    <td style="border-top: 1px solid #000">
-      <b> {{ overall_total_points }} (Mandatory Only) </b></td>
-    <td> </td>
-  </tr> -->
-
-
-</table>
-
-<br> 
+<section class="card record-section">
+  <h2>Past events</h2>
+  {% if past_events %}
+  <ul class="past-list">
+    {% for event in past_events %}
+    <li>
+      <span class="event-info">
+        <span class="event-name">{{ event.name }}</span>
+        <span class="event-when">{{ event.date|date:"D n/j g:i A" }}{% if event.is_mandatory %} &middot; mandatory{% endif %}</span>
+      </span>
+      {% if sister in event.sisters_attended.all %}
+        <span class="pill pill-good">Attended</span>
+      {% elif sister in event.sisters_freebied.all %}
+        <span class="pill pill-good">Freebie</span>
+      {% elif sister in event.sisters_excused.all %}
+        <span class="pill pill-warn">Excused</span>
+      {% elif sister in event.sisters_required.all %}
+        <span class="pill pill-bad">Missed</span>
+      {% else %}
+        <span class="pill pill-plain">Not required</span>
+      {% endif %}
+      <span class="points"><strong>{{ event.earned_points }}</strong><span class="muted"> / {{ event.points }}</span></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <p class="muted">No past events this semester yet.</p>
+  {% endif %}
+</section>

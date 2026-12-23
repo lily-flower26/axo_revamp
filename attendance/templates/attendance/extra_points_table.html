@@ -1,17 +1,13 @@
-<h2 class='att-title'> Extra Points </h2>
-<br>
-<br>
-<table class='event-table'>
-  <tr>
-    <td> <b> Reason </b> </td>
-    <td> <b> Points </b> </td>
-  </tr>
-  {% for extra in extra_points %}
-    <tr>
-      <td> {{ extra.reason }} </td>
-      <td> {{ extra.points }} </td>
-    </tr>
-  {% endfor %}
-</table>
-
-<br> 
+{% if extra_points %}
+<section class="card record-section">
+  <h2>Extra points</h2>
+  <ul class="past-list">
+    {% for extra in extra_points %}
+    <li>
+      <span class="event-info"><span class="event-name">{{ extra.reason }}</span></span>
+      <span class="points"><strong>+{{ extra.points }}</strong></span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
