@@ -199,7 +199,7 @@ class CalculatePercentageTests(TestCase):
 
     percentage = views.calculate_percentage(sister, semester.id)
 
-    earned_points = 12 + (Event.VALUE_OF_EXCUSED_ABSENCE*20)
+    earned_points = 12 + (views.value_of_excused_absence*20)
     expected_percentage = earned_points / 20.0 # = 1.35
     self.assertEqual(percentage, expected_percentage)
 
@@ -243,7 +243,7 @@ class CalculatePercentageTests(TestCase):
     percentage = views.calculate_percentage(sister, semester1.id)
 
     mandatory_points = 50
-    earned_points = Event.VALUE_OF_EXCUSED_ABSENCE*50
+    earned_points = views.value_of_excused_absence*50
     expected_percentage = earned_points*1.0 / mandatory_points
     self.assertEqual(percentage, expected_percentage)
 
@@ -579,7 +579,7 @@ class GetSisterRecordTests(TestCase):
     self.assertEqual(context['overall_total_points'], 0) # Didn't make sister required
 
   def test_get_sister_record_events_and_excuses_different_semesters(self):
-    sister = create_sister("emma", Sister.PRC, 2017)
+    sister = create_sister("emma", Sister.ACTIVE, 2017)
     semester1 = create_semester(Semester.SPRING, 2016)
     semester2 = create_semester(Semester.FALL, 2016)
     semester3 = create_semester(Semester.FALL, 2018)
@@ -702,7 +702,7 @@ class ActivateTests(TestCase):
     sister2 = create_sister('alum2015', Sister.ALUM, 2015)
     sister3 = create_sister('abroad2018', Sister.ABROAD, 2018)
     sister4 = create_sister('newmembie2020', Sister.NEW_MEMBER, 2020)
-    sister5 = create_sister('prc2017', Sister.PRC, 2017)
+    sister5 = create_sister('active2017', Sister.ACTIVE, 2017)
     sister6 = create_sister('active2019', Sister.ACTIVE, 2019)
     sister10 = create_sister('deaffiliated2020', Sister.DEAFFILIATED, 2020)
 
@@ -736,7 +736,7 @@ class ActivateTests(TestCase):
     sister2 = create_sister('alum2015', Sister.ALUM, 2015)
     sister3 = create_sister('abroad2018', Sister.ABROAD, 2018)
     sister4 = create_sister('newmembie2020', Sister.NEW_MEMBER, 2020)
-    sister5 = create_sister('prc2017', Sister.PRC, 2017)
+    sister5 = create_sister('active2017', Sister.ACTIVE, 2017)
     sister6 = create_sister('active2019', Sister.ACTIVE, 2019)
     sister7 = create_sister('newmembie2019', Sister.NEW_MEMBER, 2019)
     sister10 = create_sister('deaffiliated2020', Sister.DEAFFILIATED, 2020)
@@ -772,7 +772,7 @@ class ActivateTests(TestCase):
     sister2 = create_sister('alum2015', Sister.ALUM, 2015)
     sister3 = create_sister('abroad2018', Sister.ABROAD, 2018)
     sister4 = create_sister('newmembie2020', Sister.NEW_MEMBER, 2020)
-    sister5 = create_sister('prc2017', Sister.PRC, 2017)
+    sister5 = create_sister('active2017', Sister.ACTIVE, 2017)
     sister6 = create_sister('active2019', Sister.ACTIVE, 2019)
     sister7 = create_sister('newmembie2019', Sister.NEW_MEMBER, 2019)
     sister8 = create_sister('newmembie2018', Sister.NEW_MEMBER, 2018)
@@ -815,7 +815,7 @@ class ActivateTests(TestCase):
     sister2 = create_sister('alum2015', Sister.ALUM, 2015)
     sister3 = create_sister('abroad2018', Sister.ABROAD, 2018)
     sister4 = create_sister('newmembie2020', Sister.NEW_MEMBER, 2020)
-    sister5 = create_sister('prc2017', Sister.PRC, 2017)
+    sister5 = create_sister('active2017', Sister.ACTIVE, 2017)
     sister10 = create_sister('deaffiliated2020', Sister.DEAFFILIATED, 2020)
 
     # Make POST request
