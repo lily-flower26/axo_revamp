@@ -835,3 +835,49 @@ class ActivateTests(TestCase):
     self.assertEqual(sister4 in event_new.sisters_required.all(), False)
     self.assertEqual(sister5 in event_new.sisters_required.all(), False)
     self.assertEqual(sister10 in event_new.sisters_required.all(), False)
+
+
+##################################
+##### DUPLICATE EXCUSE TESTS #####
+##################################
+
+class DuplicateExcuseTests(TestCase):
+  def setUp(self):
+    self.user = User.objects.create_user(username='dup', password='dupdupdup')
+    self.sister = Sister.objects.create(user=self.user, status=Sister.ACTIVE, class_year=2028)
+    self.client.login(username='dup', password='dupdupdup')
+    self.semester = create_semester(Semester.SPRING, 2027)
+    self.event = create_event('chapter', 3, 20, self.semester, is_mandatory=True)
+    self.event.sisters_required.add(self.sister)
+
+  def submit(self, text):
+    url = reverse('attendance:excuse_submit', kwargs={'event_id': self.event.id})
+    return self.client.post(url, {'excuse': text})
+
+  def test_record_page_works_with_old_duplicates(self):
+    create_excuse(self.event, self.sister, 'first')
+    create_excuse(self.event, self.sister, 'second')
+    url = reverse('attendance:personal_record') + '?semester=%d' % self.semester.id
+    response = self.client.get(url)
+    self.assertEqual(response.status_code, 200)
+
+  def test_second_submit_edits_pending_excuse(self):
+    self.submit('first')
+    self.submit('second')
+    excuses = Excuse.objects.filter(event=self.event, sister=self.sister)
+    self.assertEqual(excuses.count(), 1)
+    self.assertEqual(excuses[0].text, 'second')
+
+  def test_decided_excuse_is_not_replaced(self):
+    create_excuse(self.event, self.sister, 'approved', Excuse.APPROVED)
+    self.submit('again')
+    excuses = Excuse.objects.filter(event=self.event, sister=self.sister)
+    self.assertEqual(excuses.count(), 1)
+    self.assertEqual(excuses[0].text, 'approved')
+
+  def test_cleanup_command_keeps_newest(self):
+    from django.core.management import call_command
+    create_excuse(self.event, self.sister, 'old')
+    newest = create_excuse(self.event, self.sister, 'new')
+    call_command('duplicate_excuses', delete_older=True)
+    self.assertEqual(list(Excuse.objects.all()), [newest])
