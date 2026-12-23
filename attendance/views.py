@@ -39,6 +39,13 @@ def get_semester_id(request):
 # Returns all the information necessary for a full attendance record
 # for the given sister in the given semester.
 # Assumes that both sister and semester_id are valid.
+# Returns the sister's excuse for the event, or None.
+# Older versions of the site let a sister submit more than one excuse for
+# the same event; if that happened, the newest one counts.
+def get_excuse(event, sister):
+  return Excuse.objects.filter(event=event, sister=sister).order_by('-id').first()
+
+
 def get_sister_record(sister, semester_id):
   semester = Semester.objects.get(id=semester_id)
   time_threshold = timezone.now()
@@ -72,9 +79,8 @@ def get_sister_record(sister, semester_id):
   # Otherwise, the item is an event and there is no associated excuse.
   future_events_and_excuses = []
   for event in future_events:
-    try:
-      excuse = Excuse.objects.get(event=event, sister=sister)
-    except Excuse.DoesNotExist:
+    excuse = get_excuse(event, sister)
+    if excuse is None:
       future_events_and_excuses.append(event)
     else:
       future_events_and_excuses.append(excuse)
@@ -280,11 +286,8 @@ def uncheck_sister(request, event_id, sister_id):
   # Remove sister from list of attendees
   event.sisters_attended.remove(sister)
   # See if sister needs to be put back on the excused / freebied lists
-  try:
-    excuse = Excuse.objects.get(event=event, sister=sister)
-  except Excuse.DoesNotExist:
-    pass
-  else:
+  excuse = get_excuse(event, sister)
+  if excuse is not None:
     if (excuse.status == Excuse.APPROVED):
       if (excuse.is_freebie):
         event.sisters_freebied.add(sister)
@@ -378,13 +381,11 @@ def excuse_submit(request, event_id):
     # the first freebie of the semester.
     freebie_excuses = Excuse.objects.filter(
       sister=sister, is_freebie=True, event__semester=event.semester)
-    print(freebie_excuses)
     if len(freebie_excuses) > 0:
       context['used_freebie'] = True
     else:
       # They haven't used a freebie this semester
       context['used_freebie'] = False
-    print(context)
     return render(request, 'attendance/excuse_form.html', context)
   
   # Save the submitted data
@@ -397,11 +398,16 @@ def excuse_submit(request, event_id):
       # They didn't check the box
       using_freebie = False
 
-    # Save excuse
-    # TODO: Make sure there isn't already an existing excuse?
+    # One excuse per sister per event. A second submission edits the first
+    # while it's still pending; once it's decided, it can't be replaced.
     excuse_text = request.POST['excuse']
-    excuse = Excuse(event=event, sister=sister, text=excuse_text, is_freebie=using_freebie)
-    excuse.save()
+    excuse = get_excuse(event, sister)
+    if excuse is None:
+      Excuse.objects.create(event=event, sister=sister, text=excuse_text, is_freebie=using_freebie)
+    elif excuse.status == Excuse.PENDING:
+      excuse.text = excuse_text
+      excuse.is_freebie = using_freebie
+      excuse.save()
 
     # Redirect to the personal record page, to the semester
     # that the event is from
