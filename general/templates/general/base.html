@@ -4,7 +4,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{% endblock %}Alpha Chi Omega &ndash; Theta Omicron Chapter</title>
+    <meta name="theme-color" content="#a3162b">
+    <title>{% block title %}{% endblock %}Alpha Chi Omega &ndash; Theta Omicron</title>
     {% load static %}
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
     <link rel="stylesheet" type="text/css" href="{% static 'general/style.css' %}" />
@@ -12,69 +13,88 @@
   </head>
 
   <body>
-    <header id="site-header">
-      <h1 id="title"><a href="/">ALPHA CHI OMEGA</a></h1>
-      <p id="subtitle">THETA OMICRON</p>
+    <header id="topbar">
+      <a id="brand" href="/">
+        {% include 'general/lyre.html' with cls='brand-lyre' %}
+        <span>
+          <span id="title">Alpha Chi Omega</span>
+          <span id="subtitle">Theta Omicron</span>
+        </span>
+      </a>
 
       {% if user.is_authenticated %}
-      <!-- Menus are <details> elements so they open with a tap on phones. -->
-      <nav id="nav">
-        <a class="navlink" href="/">home</a>
-        <a class="navlink" href="{% url 'attendance:personal_record' %}">attendance</a>
-
-        {% if user.is_staff %}
-        <details class="navmenu">
-          <summary class="navlink">exec</summary>
-          <div class="navmenu-items">
-            <a href="{% url 'attendance:events' %}">all events</a>
-            {% if user.is_superuser %}
-            <a href="{% url 'attendance:sisters' %}">all sister records</a>
-            <a href="{% url 'attendance:excuse_pending' %}">pending excuses</a>
-            <a href="{% url 'attendance:extra_points' %}">give extra points</a>
-            <a href="/admin/">admin</a>
-            {% endif %}
-          </div>
-        </details>
-        {% endif %}
-
-        <!-- Elections are no longer done on the website, so they aren't linked. -->
-
-        <a class="navlink" href="/house">house</a>
-        <a class="navlink" href="/resources">resources</a>
-
-        <details class="navmenu">
-          <summary class="navlink">account</summary>
-          <div class="navmenu-items">
-            <span class="navmenu-note">signed in as {{ user.username }}</span>
-            <a href="{% url 'password_change' %}">change password</a>
-            <a href="{% url 'logout' %}">log out</a>
-          </div>
-        </details>
-      </nav>
-      {% else %}
-      <p class="welcome-note">Welcome to the sisters-only part of the site! Please <a href="{% url 'login' %}">log in</a> to continue.<br>
-        Forgot your login? Email <a href="mailto:axo-webmaster@mit.edu?subject=Forgot%20website%20password">axo-webmaster@mit.edu</a>.</p>
+      <button id="menu-button" type="button" aria-controls="menu" aria-expanded="false" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      {% elif request.resolver_match.url_name != 'login' %}
+      <a id="topbar-login" class="gen-btn" href="{% url 'login' %}">Log in</a>
       {% endif %}
     </header>
 
+    {% if user.is_authenticated %}
+    <!-- Pop-out menu. The button above opens it; tapping outside or Esc closes it. -->
+    <div id="menu-overlay" hidden></div>
+    <nav id="menu" aria-label="Main menu" aria-hidden="true">
+      <div class="menu-head">
+        <span class="menu-hello">Hi, {{ user.first_name|default:user.username }}</span>
+        <button id="menu-close" type="button" aria-label="Close menu">&times;</button>
+      </div>
+
+      <a class="menu-link" href="/">Home</a>
+      <a class="menu-link" href="{% url 'attendance:personal_record' %}">My attendance</a>
+      <a class="menu-link" href="/house">House</a>
+      <a class="menu-link" href="/resources">Resources</a>
+
+      {% if user.is_staff %}
+      <p class="menu-section">Exec</p>
+      <a class="menu-link" href="{% url 'attendance:events' %}">All events</a>
+      {% if user.is_superuser %}
+      <a class="menu-link" href="{% url 'attendance:sisters' %}">All sister records</a>
+      <a class="menu-link" href="{% url 'attendance:excuse_pending' %}">Pending excuses</a>
+      <a class="menu-link" href="{% url 'attendance:extra_points' %}">Give extra points</a>
+      <a class="menu-link" href="/admin/">Admin</a>
+      {% endif %}
+      {% endif %}
+
+      <!-- Elections are no longer done on the website, so they aren't linked. -->
+
+      <p class="menu-section">Account</p>
+      <a class="menu-link" href="{% url 'password_change' %}">Change password</a>
+      <a class="menu-link" href="{% url 'logout' %}">Log out</a>
+    </nav>
+    {% endif %}
+
     <main id="block">
+      {% if not user.is_authenticated %}
+      <p class="welcome-note">Welcome to the sisters-only part of the site! Forgot your login? Email <a href="mailto:axo-webmaster@mit.edu?subject=Forgot%20website%20password">axo-webmaster@mit.edu</a>.</p>
+      {% endif %}
       {% block content %}
       {% endblock %}
     </main>
 
     <footer id="credits">
-      report any issues to <a href="mailto:axo-webmaster@mit.edu">axo-webmaster@mit.edu</a>
+      Questions or problems? <a href="mailto:axo-webmaster@mit.edu">axo-webmaster@mit.edu</a>
       &middot; <a href="{% url 'credits' %}">made with ♥︎</a>
     </footer>
 
+    {% if user.is_authenticated %}
     <script>
-      // Close an open menu when you tap anywhere else.
-      document.addEventListener('click', function (e) {
-        var menus = document.querySelectorAll('details.navmenu[open]');
-        for (var i = 0; i < menus.length; i++) {
-          if (!menus[i].contains(e.target)) { menus[i].removeAttribute('open'); }
+      (function () {
+        var menu = document.getElementById('menu');
+        var overlay = document.getElementById('menu-overlay');
+        var button = document.getElementById('menu-button');
+        function setOpen(open) {
+          document.body.classList.toggle('menu-open', open);
+          overlay.hidden = !open;
+          menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+          button.setAttribute('aria-expanded', open ? 'true' : 'false');
         }
-      });
+        button.addEventListener('click', function () { setOpen(true); });
+        document.getElementById('menu-close').addEventListener('click', function () { setOpen(false); });
+        overlay.addEventListener('click', function () { setOpen(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setOpen(false); } });
+      })();
     </script>
+    {% endif %}
   </body>
 </html>

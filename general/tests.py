@@ -21,7 +21,7 @@ class HomePageTests(TestCase):
   def test_logged_out_sees_login_prompt(self):
     response = self.client.get('/')
     self.assertEqual(response.status_code, 200)
-    self.assertContains(response, 'log in')
+    self.assertContains(response, 'Log in')
 
   def test_shows_this_semesters_percentage(self):
     past = self.event('chapter', -2)
@@ -29,7 +29,7 @@ class HomePageTests(TestCase):
     past.sisters_attended.add(self.sister)
     self.client.login(username='amy', password='amyamyamy')
     response = self.client.get('/')
-    self.assertContains(response, 'Spring 2027 attendance')
+    self.assertContains(response, 'Attendance this semester')
     self.assertEqual(response.context['percentage'], '100%')
     self.assertEqual(response.context['standing'], 'good')
 

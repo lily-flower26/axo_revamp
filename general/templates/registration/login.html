@@ -9,7 +9,7 @@ ScriptsRemoteUserMiddleware and ScriptsRemoteUserBackend
 -->
 
 {% if form.errors %}
-<p>Your username and password didn't match. Please try again.</p>
+<p class="form-error">That kerberos and password didn't match. Please try again.</p>
 {% endif %}
 
 {% if next %}
@@ -21,26 +21,15 @@ ScriptsRemoteUserMiddleware and ScriptsRemoteUserBackend
     {% endif %}
 {% endif %}
 
-<p> Use your kerberos (no @mit.edu) as your username. </p>
-
-<form id="login-input" method="post" action="{% url 'login' %}">
-{% csrf_token %}
-{% load static %}
-<link rel="stylesheet" type="text/css" href="{% static 'general/style.css' %}" />
-
-<table>
-<tr>
-    <td>{{ form.username.label_tag }}</td>
-    <td class='login-box'>{{ form.username }}</td>
-</tr>
-<tr>
-    <td>{{ form.password.label_tag }}</td>
-    <td class='login-box'>{{ form.password }}</td>
-</tr>
-</table>
-<br>
-<input class = 'gen-btn' type="submit" value="login" />
-<input type="hidden" name="next" value="{{ next }}" />
+<form id="login-input" class="form-card" method="post" action="{% url 'login' %}">
+  {% csrf_token %}
+  <h1 class="form-title">Log in</h1>
+  <label for="id_username">Kerberos</label>
+  <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" placeholder="e.g. advikac" required autofocus>
+  <label for="id_password">Password</label>
+  <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+  <button class="gen-btn form-submit" type="submit">Log in</button>
+  <input type="hidden" name="next" value="{{ next }}" />
 </form>
 
 {% endblock %}
